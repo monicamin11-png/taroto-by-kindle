@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>タロット占い (Kindle Paperwhite用)</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background-color: #ffffff;
+  color: #000000;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS Mincho", serif;
+  line-height: 1.5;
+  padding: 12px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+header {
+  text-align: center;
+  border-bottom: 2px solid #000000;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+h1 { font-size: 20px; font-weight: bold; letter-spacing: 2px; }
+.subtitle { font-size: 11px; margin-top: 2px; color: #333; }
+.controls {
+  border: 1px solid #000000;
+  padding: 8px;
+  margin-bottom: 12px;
+  background: #fafafa;
+}
+.mode-toggle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+.btn-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+}
+button {
+  background-color: #ffffff;
+  color: #000000;
+  border: 2px solid #000000;
+  padding: 10px 4px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 0;
+  font-family: inherit;
+}
+button:active { background-color: #000000; color: #ffffff; }
+.spread-title {
+  text-align: center;
+  font-size: 15px;
+  font-weight: bold;
+  margin: 14px 0 10px;
+  padding: 4px;
+  border-top: 1px dashed #000;
+  border-bottom: 1px dashed #000;
+}
+.cards-container { display: flex; flex-direction: column; gap: 12px; }
+.card-box {
+  border: 2px solid #000000;
+  padding: 10px;
+  background-color: #ffffff;
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid #000000;
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+}
+.card-pos-name { font-size: 12px; font-weight: bold; background: #000; color: #fff; padding: 1px 4px; }
+.card-number { font-size: 12px; font-weight: bold; }
+.card-main {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.card-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border: 1px solid #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card-info { flex-grow: 1; }
+.card-name { font-size: 16px; font-weight: bold; }
+.card-state {
+  display: inline-block;
+  font-size: 11px;
+  border: 1px solid #000;
+  padding: 0 3px;
+  margin-left: 6px;
+  font-weight: normal;
+}
+.card-state.reversed { background: #000; color: #fff; }
+.card-keywords { font-size: 11px; margin-top: 2px; font-weight: bold; }
+.card-meaning { font-size: 12px; text-align: justify; }
+.summary-box {
+  margin-top: 16px;
+  border: 2px solid #000000;
+  padding: 10px;
+  background: #f4f4f4;
+}
+.summary-box h3 { font-size: 13px; font-weight: bold; margin-bottom: 4px; border-bottom: 1px solid #000; }
+.summary-text { font-size: 12px; }
+footer {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 10px;
+  border-top: 1px solid #aaa;
+  padding-top: 8px;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>タロット占い</h1>
+  <div class="subtitle">Kindle Paperwhite 最適化版（大アルカナ22枚）</div>
+</header>
+<div class="controls">
+  <div class="mode-toggle">
+    <label><input type="radio" name="revMode" value="allow" checked> 正位置／逆位置</label>
+    <label style="margin-left:12px;"><input type="radio" name="revMode" value="upright"> 正位置のみ</label>
+  </div>
+  <div class="btn-group">
+    <button onclick="drawCards('one')">ワンオラクル<br><span style="font-size:10px;">(1枚)</span></button>
+    <button onclick="drawCards('three')">スリーカード<br><span style="font-size:10px;">(過去・現在・未来)</span></button>
+    <button onclick="drawCards('celtic')">ケルト十字<br><span style="font-size:10px;">(本格10枚)</span></button>
+  </div>
+</div>
+<div id="outputArea">
+  <div style="text-align:center; padding:30px 10px; font-size:13px; border:1px dashed #aaa;">
+    上のボタンを押して占いを開始してください。<br>心を落ち着かせて問いを思い浮かべましょう。
+  </div>
+</div>
+<footer>Kindle Paperwhite E-ink Display Ready</footer>
+<script>
+const DECK = [
+  { n:0, rom:"0", name:"愚者", uK:"自由、純粋、始まり、冒険", uM:"白紙の状態で新しい一歩を踏み出すとき。常識や恐れにとらわれず、直感に従って飛び込むことが幸運を呼びます。", rK:"軽率、無計画、逃避、躊躇", rM:"無謀な行動への警告。足元を見つめ直し、投げやりな態度を改めて慎重さを取り戻すことが大切です。" },
+  { n:1, rom:"I", name:"魔術師", uK:"創造、技術、発意、可能性", uM:"手元に必要な道具や資質はすでに揃っています。自信を持って計画を行動に移し、能動的に動く好機です。", rK:"消極性、優柔不断、悪用、空回り", rM:"準備不足や自分への不信感から好機を逃しがちです。小手先の手段に頼らず、基本の力を磨き直しましょう。" },
+  { n:2, rom:"II", name:"女教皇", uK:"直観、洞察、静寂、知性", uM:"外の喧騒を離れ、内なる静けさに耳を傾けるとき。理屈よりも深い直感や洞察が正しい答えを導き出します。", rK:"閉鎖的、冷淡、神経過敏、秘密", rM:"批判的な視点や理屈に偏りすぎて孤立する兆し。寛容さを持ち、直感を拒絶せず受け入れる心の余裕が必要です。" },
+  { n:3, rom:"III", name:"女帝", uK:"豊穣、母性、充足、実り", uM:"物質的・精神的な豊かさと実りを受け取る時期。自然の流れに身を任せ、自分や周囲をいつくしんで吉です。", rK:"過保護、浪費、依存、不満", rM:"欲望の肥大化や甘えが出やすい傾向。現状の恵みに感謝し、見返りを求めすぎない姿勢が運気を整えます。" },
+  { n:4, rom:"IV", name:"皇帝", uK:"支配、秩序、責任、意志", uM:"確固たる意志と責任感で状況をコントロールできるとき。現実的なリーダーシップが確かな成果を生みます。", rK:"独断、強引、無責任、頑固", rM:"強引な態度や融通の利かなさが反発を招く恐れ。他者の意見に耳を傾け、寛容な姿勢を取り戻しましょう。" },
+  { n:5, rom:"V", name:"法皇", uK:"慈悲、信頼、伝統、指導", uM:"経験豊かな助言者や社会の良識に助けられる時期。ルールや伝統を尊重し、素直に学ぶ姿勢が実を結びます。", rK:"偏見、孤立、不信感、形式主義", rM:"形式にとらわれすぎて本質を見失っているか、独善的な価値観を押し付けがち。柔軟な理解が必要です。" },
+  { n:6, rom:"VI", name:"恋人", uK:"調和、選択、情熱、結びつき", uM:"心から共鳴できる選択や良縁の訪れ。損得ではなく「どちらが真に心を動かすか」を基準に決断して吉です。", rK:"葛藤、不調和、誤った選択、移り気", rM:"迷いや優柔不断から中途半端な選択をしてしまう恐れ。目先の誘惑を排し、本質的な誠実さを重視しましょう。" },
+  { n:7, rom:"VII", name:"戦車", uK:"前進、勝利、克服、突進力", uM:"相反する感情をコントロールし、目標に向かって迷わず突き進むとき。積極果敢な前進が勝利をもたらします。", rK:"暴走、挫折、制御不能、焦り", rM:"空回りや焦りからコントロールを失いやすい状態。一度立ち止まり、冷静に手綱を引き直す必要があります。" },
+  { n:8, rom:"VIII", name:"力", uK:"忍耐、包容力、不屈の精神", uM:"力づくではなく、優しさと確固たる信念で困難を手なずけるとき。静かな持久力と包容力が道を切り開きます。", rK:"無気力、諦め、感情の爆発、過信", rM:"自信の喪失や感情の暴走に注意。焦らず自分の弱さも受け入れ、内なる落ち着きを取り戻しましょう。" },
+  { n:9, rom:"IX", name:"隠者", uK:"探求、内省、真理、静思", uM:"ひとり静かに物事の本質を深く見つめ直す好機。答えは外ではなく、あなた自身の経験と心の中にあります。", rK:"孤立、頑迷、疎外感、悲観", rM:"心を閉ざして周囲を遠ざけすぎている状態。孤独を恐れるあまり悲観的にならず、広い視野を持ちましょう。" },
+  { n:10, rom:"X", name:"運命の輪", uK:"転機、好転、運命、チャンス", uM:"予想外の好転や決定的な転機が巡ってきます。運命の流れを敏感に察知し、迷わず飛び乗る勇気が鍵です。", rK:"停滞、悪化、逆風、タイミング逸", rM:"一時的な逆風やタイミングのズレ。抗わず静かにやり過ごし、次の波が来るまで力を蓄える時期です。" },
+  { n:11, rom:"XI", name:"正義", uK:"公正、決断、誠実、均衡", uM:"私情を挟まず客観的で公平な判断が求められるとき。誠実で筋の通った行動が最善の結果を引き寄せます。", rK:"不公正、偏見、優柔不断、偏り", rM:"一方の視点に偏った不公平な判断への警告。感情に流されず、事実と事実を冷静に見比べる必要があります。" },
+  { n:12, rom:"XII", name:"吊るされた男", uK:"献身、視点の転換、耐忍", uM:"思い通りに動けない時期ですが、その静止が新たな視点をもたらします。見返りを求めない姿勢が実を結びます。", rK:"無駄な犠牲、不毛、頑迷、自暴自棄", rM:"我慢が報われず苦しいだけの状態。執着を手放し、別の道や方法へ柔軟に切り替える潔さが必要です。" },
+  { n:13, rom:"XIII", name:"死神", uK:"終焉、再生、切り替え、変容", uM:"一つの区切りと決定的な刷新。過去の執着をきっぱりと手放すことで、全く新しいサイクルが始まります。", rK:"未練、停滞、再生の遅れ、恐れ", rM:"終わったものにしがみつき、新章へ踏み出せない状態。変化を恐れず、自然な終焉を受け入れましょう。" },
+  { n:14, rom:"XIV", name:"節制", uK:"調和、中庸、節度、循環", uM:"バランス感覚と穏やかな心の循環。両極端に偏らず、物事を自然な調和へと導く落ち着いた対応が吉です。", rK:"不調和、消耗、浪費、極端", rM:"生活や精神のバランスが崩れ、心身を消耗しがちな状態。無理をせず、まずは日々の整えを優先しましょう。" },
+  { n:15, rom:"XV", name:"悪魔", uK:"執着、束縛、欲望、依存", uM:"断ち切れない欲望や古い依存関係への直面。見えない鎖で自らを縛り付けている思い込みに気付くべき時です。", rK:"解放、断絶、目覚め、執着の終焉", rM:"束縛や悪習慣からようやく抜け出せる兆し。勇気を持って決別し、自由な自己を取り戻すときです。" },
+  { n:16, rom:"XVI", name:"塔", uK:"崩壊、天変、目覚め、激変", uM:"偽りの土台が劇的に崩れ去る衝撃。痛みを伴いますが、本物だけを残すための必要な浄化と受け止めましょう。", rK:"緊迫、余波、再生への猶予、再建", rM:"急激な崩壊は免れるものの、根本的な問題は残されたまま。先送りにせず、土台から立て直す覚悟が必要です。" },
+  { n:17, rom:"XVII", name:"星", uK:"希望、ひらめき、信頼、目標", uM:"暗闇の中に一条の光を見出すとき。純粋な願いやインスピレーションを信じ、未来に向かって歩み出しましょう。", rK:"失望、見当違い、自信喪失、高望み", rM:"理想が高すぎて現実が見えなくなっているか、一時的な希望の喪失。足元の小さな光を見つめ直しましょう。" },
+  { n:18, rom:"XVIII", name:"月", uK:"不安、幻影、揺らぎ、無意識", uM:"先行きが見通せず、心が揺らぎやすい状態。無理に結論を出そうとせず、霧が晴れるのを静かに待ちましょう。", rK:"払拭、真実の顕現、不安解消", rM:"疑念や恐れの霧が晴れ、物事の真実が見えてくる好機。惑わされていた思い込みから解放されます。" },
+  { n:19, rom:"XIX", name:"太陽", uK:"歓喜、成功、明朗、活力", uM:"疑いようのない活力と明晰さに満ちた時期。隠し事のない純粋な自己表現が大きな実りと喜びを生みます。", rK:"一時的な陰り、衰退、空元気、傲慢", rM:"エネルギーの空回りや小さな影。焦らず一息つき、初心の素直さを思い出せば光は再び戻ります。" },
+  { n:20, rom:"XX", name:"審判", uK:"復活、覚醒、結果、許し", uM:"過去の努力が報われ、再び声がかかる復活の時。迷いを捨てて呼びかけに応え、新たな高みへ進みましょう。", rK:"後悔、先送り、未練、消極性", rM:"決断の先送りや過去の悔恨にとらわれている状態。やり直しの好機を逃さないよう、自ら動き出しましょう。" },
+  { n:21, rom:"XXI", name:"世界", uK:"完成、調和、大団円、成就", uM:"一つの完璧な結実と統合。これまで歩んできた旅が最善の形で実を結び、完全な調和と満足を得られます。", rK:"未完成、停滞、あと一歩、不完全燃焼", rM:"完成目前での足踏みや中途半端な状態。妥協せず、最後の一押しを丁寧に仕上げることが成就の鍵です。" }
+];
+
+function drawCards(spreadType) {
+  const allowRev = document.querySelector('input[name="revMode"]:checked').value === 'allow';
+  let deck = [...DECK];
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+
+  let config = [];
+  if (spreadType === 'one') {
+    config = [{ label: "いまの核心", card: deck[0] }];
+  } else if (spreadType === 'three') {
+    config = [
+      { label: "1. 過去の要因", card: deck[0] },
+      { label: "2. 現在の状況", card: deck[1] },
+      { label: "3. 未来の展開", card: deck[2] }
+    ];
+  } else if (spreadType === 'celtic') {
+    config = [
+      { label: "1. 現在の状況", card: deck[0] },
+      { label: "2. 障害・挑戦（対策）", card: deck[1] },
+      { label: "3. 根底にあるもの（無意識）", card: deck[2] },
+      { label: "4. 顕在意識（過去からの影響）", card: deck[3] },
+      { label: "5. 過去の経緯", card: deck[4] },
+      { label: "6. 近い未来", card: deck[5] },
+      { label: "7. あなた自身の姿勢", card: deck[6] },
+      { label: "8. 周囲の状況・他者の視点", card: deck[7] },
+      { label: "9. 希望と恐れ", card: deck[8] },
+      { label: "10. 最終結果の見通し", card: deck[9] }
+    ];
+  }
+
+  let html = `<div class="spread-title">${spreadType === 'one' ? '【ワンオラクル】' : spreadType === 'three' ? '【スリーカード】' : '【ケルト十字スプレッド】'}</div>`;
+  html += `<div class="cards-container">`;
+
+  let upCount = 0;
+  let revCount = 0;
+
+  config.forEach(pos => {
+    const isRev = allowRev ? (Math.random() < 0.5) : false;
+    if (isRev) revCount++; else upCount++;
+    const k = isRev ? pos.card.rK : pos.card.uK;
+    const m = isRev ? pos.card.rM : pos.card.uM;
+
+    html += `
+      <div class="card-box">
+        <div class="card-header">
+          <span class="card-pos-name">${pos.label}</span>
+          <span class="card-number">No.${pos.card.rom}</span>
+        </div>
+        <div class="card-main">
+          <div class="card-icon">
+            <span style="font-size:16px; font-weight:bold;">${pos.card.rom}</span>
+          </div>
+          <div class="card-info">
+            <div class="card-name">
+              ${pos.card.name}
+              <span class="card-state ${isRev ? 'reversed' : ''}">${isRev ? '逆位置' : '正位置'}</span>
+            </div>
+            <div class="card-keywords">${k}</div>
+          </div>
+        </div>
+        <div class="card-meaning">${m}</div>
+      </div>
+    `;
+  });
+
+  html += `</div>`;
+
+  if (spreadType !== 'one') {
+    let summary = "";
+    if (spreadType === 'three') {
+      summary = `過去の布石（1枚目）が現在の課題（2枚目）を形作り、これに対する心の持ち方次第で未来（3枚目）へと展開します。正位置：${upCount}枚、逆位置：${revCount}枚。`;
+    } else {
+      summary = `ケルト十字の全体傾向：正位置${upCount}枚、逆位置${revCount}枚。${upCount > revCount ? '全体として前向きなエネルギーが勝り、能動的な解決が期待できます。' : '見直しや内的調整を促す配置です。焦らず根底の要因（3枚目）に目を向けましょう。'}`;
+    }
+    html += `
+      <div class="summary-box">
+        <h3>配置の総括・メッセージ</h3>
+        <div class="summary-text">${summary}</div>
+      </div>
+    `;
+  }
+
+  document.getElementById('outputArea').innerHTML = html;
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
